@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAS Claim Management Gateway - Singapore National Health Portal</title>
+    <!-- Google Fonts for premium typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=1.0.2">
+</head>
+<body>
+
+    <!-- SECURE SINGPASS / CORPPASS LOGIN OVERLAY -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-card">
+            <div class="singpass-crest">
+                <svg class="crest-svg" width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); margin-bottom: 8px;">
+                    <path d="M12 2C7 2 3 5 3 11C3 17 8 21 12 22C16 21 21 17 21 11C21 5 17 2 12 2Z" fill="#e11d48"/>
+                    <path d="M12 3.5C8.5 3.5 5 6 5 11C5 15.5 9 19 12 20C15 19 19 15.5 19 11C19 6 15.5 3.5 12 3.5Z" fill="#ffffff" opacity="0.15"/>
+                    <path d="M10 13C10 10.5 12 8.5 14.5 8.5C13.25 9.25 12.75 11.25 13.5 13C14 14.25 15.25 15 16.5 15.25C14.5 16 12 15.25 10.5 14C10.15 13.7 10 13.35 10 13Z" fill="#ffffff"/>
+                    <circle cx="11.5" cy="10.5" r="0.75" fill="#ffffff"/>
+                    <circle cx="13" cy="11.5" r="0.75" fill="#ffffff"/>
+                    <circle cx="12" cy="12.5" r="0.75" fill="#ffffff"/>
+                    <circle cx="14" cy="10.25" r="0.75" fill="#ffffff"/>
+                    <circle cx="14.5" cy="12" r="0.75" fill="#ffffff"/>
+                </svg>
+            </div>
+            <h2>Singapore Government Portal</h2>
+            <h3>CHAS Provider Gateway</h3>
+            <p class="login-subtitle">Secure authorization layer built with Power Pages Authentication</p>
+            
+            <div class="login-options">
+                <button class="btn btn-singpass" onclick="handleLogin('frontdesk')">
+                    <span class="singpass-logo-text">singpass</span>
+                    Log In as Clinic User
+                </button>
+                <button class="btn btn-singpass admin" onclick="handleLogin('admin')">
+                    <span class="singpass-logo-text">singpass</span>
+                    Log In as HQ Admin
+                </button>
+            </div>
+            
+            <div class="login-footer">
+                <p>This is a restricted government system. Unauthorized access is strictly prohibited and subject to prosecution under the Computer Misuse Act.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN POWER PAGES PORTAL SHELL -->
+    <div id="portalShell" class="portal-shell" style="display: none;">
+        
+        <!-- COLLAPSIBLE LEFT SIDEBAR (Power Apps themed) -->
+        <aside class="app-sidebar" id="appSidebar">
+            <!-- Sidebar Header / Brand -->
+            <div class="sidebar-brand-row">
+                <div class="portal-brand">
+                    <svg class="crest-mini-svg" width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C7 2 3 5 3 11C3 17 8 21 12 22C16 21 21 17 21 11C21 5 17 2 12 2Z" fill="#8a0c14"/>
+                        <path d="M12 3.5C8.5 3.5 5 6 5 11C5 15.5 9 19 12 20C15 19 19 15.5 19 11C19 6 15.5 3.5 12 3.5Z" fill="#ffffff" opacity="0.15"/>
+                        <path d="M10 13C10 10.5 12 8.5 14.5 8.5C13.25 9.25 12.75 11.25 13.5 13C14 14.25 15.25 15 16.5 15.25C14.5 16 12 15.25 10.5 14C10.15 13.7 10 13.35 10 13Z" fill="#ffffff"/>
+                        <circle cx="11.5" cy="10.5" r="0.75" fill="#ffffff"/>
+                        <circle cx="13" cy="11.5" r="0.75" fill="#ffffff"/>
+                        <circle cx="12" cy="12.5" r="0.75" fill="#ffffff"/>
+                        <circle cx="14" cy="10.25" r="0.75" fill="#ffffff"/>
+                        <circle cx="14.5" cy="12" r="0.75" fill="#ffffff"/>
+                    </svg>
+                    <div class="portal-brand-text">
+                        <h2>CHAS App</h2>
+                        <span>Dataverse Client</span>
+                    </div>
+                </div>
+                <button class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Toggle Navigation Menu">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" id="toggleArrowIcon"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Sidebar Navigation Links -->
+            <nav class="sidebar-nav">
+                <button class="sidebar-nav-tab active" id="tabHome" onclick="switchPortalTab('home')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    <span class="nav-text">Home Dashboard</span>
+                </button>
+                <button class="sidebar-nav-tab" id="tabClaims" onclick="switchPortalTab('claims')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span class="nav-text">Submit Claim Screen</span>
+                </button>
+                <button class="sidebar-nav-tab" id="tabClaimsList" onclick="switchPortalTab('claims-list')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path>
+                    </svg>
+                    <span class="nav-text">Claims Manager</span>
+                </button>
+                <button class="sidebar-nav-tab" id="tabPolicy" onclick="switchPortalTab('policy')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <span class="nav-text">MOH Policy Rates</span>
+                </button>
+                <button class="sidebar-nav-tab" id="tabLogs" onclick="switchPortalTab('logs')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    <span class="nav-text">Power Automate Logs</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Bottom Widgets -->
+            <div class="sidebar-footer-group">
+                <!-- Dataverse sync pill -->
+                <div class="dataverse-sync-pill sidebar-widget" onclick="toggleSyncStatusModal()" title="View Dataverse Sync Status">
+                    <span class="status-dot pulsing"></span>
+                    <span class="pill-label nav-text">Dataverse Online</span>
+                </div>
+
+                <!-- Command Palette Search Shortcut -->
+                <div class="palette-tip-badge sidebar-widget" onclick="toggleCommandPalette()" title="Open Command Palette (Ctrl+K)">
+                    <svg class="search-mini-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <span class="shortcut-lbl">Ctrl + K</span>
+                    <span class="nav-text">Search Console</span>
+                </div>
+
+                <!-- Notification Bell -->
+                <div class="notification-container sidebar-widget" id="notificationContainer" onclick="toggleNotifications(event)">
+                    <button class="notification-bell">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </button>
+                    <span class="nav-text">System Alerts</span>
+                    
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notification-dropdown-header">
+                            <h4>App Alerts Hub</h4>
+                            <button class="notification-clear-btn" onclick="clearNotifications(event)">Clear All</button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-divider"></div>
+
+                <!-- User Profile & Role Switcher -->
+                <div class="profile-dropdown-container sidebar-widget">
+                    <div class="portal-profile-badge" onclick="toggleProfileDropdown(event)">
+                        <div id="portalAvatar" class="avatar">CS</div>
+                        <div class="profile-info-compact nav-text">
+                            <span id="portalProfileName" class="profile-name">Clinic User</span>
+                            <span id="portalClinicCodeText" class="profile-sub">GP003</span>
+                        </div>
+                        <svg width="12" height="12" fill="currentColor" viewBox="0 0 20 20" style="margin-left:auto;"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/></svg>
+                    </div>
+                    <div id="profileDropdown" class="profile-dropdown-menu">
+                        <div class="profile-dropdown-header">
+                            <h4 id="dropName">Healthway Medical (Jurong East)</h4>
+                            <p id="dropCode">Clinic Code: GP003</p>
+                        </div>
+                        <div style="padding: 10px 14px;">
+                            <label style="font-size: 11px; font-weight:700; margin-bottom: 6px; display:block; color:var(--text-muted);">Active Role Selector:</label>
+                            <div class="role-switcher-container" style="margin: 0; padding: 2px;">
+                                <button id="roleUserBtn" class="role-btn active" onclick="setRole('user'); toggleProfileDropdown();">User</button>
+                                <button id="roleAdminBtn" class="role-btn" onclick="setRole('admin'); toggleProfileDropdown();">Admin</button>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px solid var(--border-color); margin: 6px 0;"></div>
+                        <a href="#" class="logout-link" onclick="handleLogout()">Sign Out</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN LAYOUT WRAPPER -->
+        <div class="main-layout-wrapper">
+            <!-- DEVICE SIMULATOR RIBBON -->
+            <div class="responsive-bar" id="deviceSimulatorRibbon" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 4px;">
+                    <span style="display: inline-flex; align-items: center; gap: 6px; border: none !important; padding: 0 !important; margin: 0 !important;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                        Device Simulator
+                    </span>
+                    <button class="simulator-close-btn" onclick="toggleSimulatorDrawer()" title="Close Device Simulator">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <button class="device-btn active" id="devBtnDesktop" onclick="setDevice('desktop')">Fluid Desktop View</button>
+                <button class="device-btn" id="devBtnTablet" onclick="setDevice('tablet')">Tablet Screen Size</button>
+                <button class="device-btn" id="devBtnMobile" onclick="setDevice('mobile')">Mobile Screen Size</button>
+            </div>
+
+            <!-- PORTAL WORKSPACE CONTAINER -->
+            <div class="portal-container">
+
+            <!-- PAGE 1: PUBLIC HOMEPAGE (tabHome) -->
+            <!-- PAGE 1: PUBLIC HOMEPAGE (tabHome) -->
+            <div id="pageHome" class="portal-page portal-page-standard active">
+                
+                <!-- Welcome Banner -->
+                <div class="dashboard-welcome">
+                    <div class="welcome-left">
+                        <h1 class="welcome-title" id="welcomeClinicName">Healthway Medical (Jurong East)</h1>
+                        <p class="welcome-subtitle">
+                            Clinic Code: <strong id="welcomeClinicCode">GP003</strong> &bull; 
+                            Region: <strong id="welcomeClinicRegion">West</strong> &bull; 
+                            System Status: <span class="badge badge-green" style="font-size:10px; padding:2px 6px;">Active</span>
+                        </p>
+                        <!-- Active Clinic Selector Dropdown -->
+                        <div class="form-group" style="flex-direction: row; align-items: center; gap: 8px; margin-top: 10px;">
+                            <label style="margin-bottom:0; font-size:12px; color:var(--text-muted);">Active Clinic: </label>
+                            <select id="clinicSelect" onchange="onClinicChange(this.value)" style="padding: 4px 10px; font-size:12px; height: 32px; border-radius: 6px; background-color: var(--bg-surface);">
+                                <!-- Filled by JS -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="welcome-right">
+                        <button class="btn btn-primary" onclick="switchPortalTab('claims'); initiateNewClaim();" style="display: inline-flex; align-items: center; gap: 6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Create New Claim
+                        </button>
+                    </div>
+                </div>
+
+
+                <!-- 2-Column Grid -->
+                <div class="dashboard-grid">
+                    
+                    <!-- Left Column: Patient Eligibility Checker -->
+                    <div class="dashboard-card-column">
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h2>Patient NRIC Eligibility Quick Checker</h2>
+                                <p>Verify CHAS card status, subsidy tier, and remaining balances instantly.</p>
+                            </div>
+                            
+                            <!-- Search Bar -->
+                            <div class="checker-search-row">
+                                <div class="checker-input-wrapper">
+                                    <svg class="search-icon-svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                    <input type="text" id="quickNricInput" placeholder="Enter Patient NRIC (e.g. S1234567A) to check..." oninput="handleQuickNricCheck(this.value)">
+                                </div>
+                                <button class="btn btn-primary" onclick="triggerQuickNricButton()">Verify</button>
+                            </div>
+
+                            <!-- Verification Result -->
+                            <div id="quickCheckerResult" class="checker-result-wrapper">
+                                <div class="result-placeholder">
+                                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 9h3.75M15 12h3.75M15 15h3.75M9 19.5h10.5a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5H9A2.25 2.25 0 006.75 6.75v10.5A2.25 2.25 0 009 19.5zm6-10.5h-6M9 12h-6M9 15h-6M9 18H3"></path>
+                                    </svg>
+                                    <p>Enter patient NRIC above to run standard verification against national registry database.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Active Clinic Stats & MOH Circulars -->
+                    <div class="dashboard-card-column">
+                        
+                        <!-- Active Clinic Statistics -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h2>Active Clinic Statistics</h2>
+                                <p>Current month Dataverse transactions summary.</p>
+                            </div>
+                            
+                            <div class="mini-metrics-grid">
+                                <div class="mini-metric-item">
+                                    <span class="mini-metric-label">Claims (30d)</span>
+                                    <span class="mini-metric-value" id="quickValClaims">0</span>
+                                </div>
+                                <div class="mini-metric-item">
+                                    <span class="mini-metric-label">Subsidies Claimed</span>
+                                    <span class="mini-metric-value" id="quickValSubsidies">$0.00</span>
+                                </div>
+                                <div class="mini-metric-item">
+                                    <span class="mini-metric-label">Reimbursed</span>
+                                    <span class="mini-metric-value text-success" id="quickValReimbursed">0</span>
+                                </div>
+                                <div class="mini-metric-item">
+                                    <span class="mini-metric-label">Flagged Anomalies</span>
+                                    <span class="mini-metric-value text-danger" id="quickValFlagged">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Announcements / Circulars -->
+                        <div class="dashboard-card">
+                            <div class="card-header">
+                                <h2>MOH Policy Circulars & Bulletins</h2>
+                                <p>Latest national healthcare guidelines updates.</p>
+                            </div>
+                            
+                            <div class="announcements-list">
+                                <div class="announcement-item circular-warning" onclick="showAnnouncementDetail('circ1')">
+                                    <div class="announcement-meta">
+                                        <span class="announcement-tag warning">Urgent</span>
+                                        <span class="announcement-date">May 18, 2026</span>
+                                    </div>
+                                    <h4>MOH Circular No. 12/2026</h4>
+                                    <p>Revised daily limits for chronic disease single consultation subsidies.</p>
+                                </div>
+                                <div class="announcement-item circular-info" onclick="showAnnouncementDetail('circ2')">
+                                    <div class="announcement-meta">
+                                        <span class="announcement-tag info">Policy</span>
+                                        <span class="announcement-date">May 10, 2026</span>
+                                    </div>
+                                    <h4>CHAS Dental Auditing Guidelines</h4>
+                                    <p>Strict invoice compliance for surgical wisdom teeth claims.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- Recent Claims Table (Moved to Home Dashboard) -->
+                <div class="table-container" style="margin-top: 24px;">
+                    <div class="panel-header" style="border: none; margin: 0; padding: 15px 20px;">
+                        <h3>Recent Clinic Claims</h3>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllClinicClaims" onchange="toggleSelectAllClaims('clinic', this.checked)"></th>
+                                <th>Claim ID</th>
+                                <th>Patient Name</th>
+                                <th>Visit Date</th>
+                                <th>Visit Type</th>
+                                <th>Applied Subsidy</th>
+                                <th>Copay</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clinicClaimsTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- PAGE 2: CLAIMS WORKSPACE (Hosts the embedded Canvas App) -->
+            <div id="pageClaims" class="portal-page" style="padding: 0;">
+                
+                <!-- CANVAS APP WRAPPER FRAME (Demarcates the embedded Canvas App) -->
+                <div class="canvas-app-frame" id="canvasAppFrame">
+                    <div class="canvas-app-frame-header">
+                        <div class="canvas-frame-dot"></div>
+                        <span class="canvas-frame-title">Embedded Power Apps Component: CHAS-Claim-App</span>
+                        <div class="canvas-frame-controls" style="display: flex; align-items: center; gap: 16px;">
+                            <div class="canvas-frame-zoom">Zoom: 100% | Scale: Fit</div>
+                            <button class="simulator-drawer-toggle" id="simulatorDrawerToggle" onclick="toggleSimulatorDrawer()" style="display: none;" title="Toggle Device Simulator Settings">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                                Device Simulation
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- EMBEDDED CANVAS APP WORKSPACE CONTAINER -->
+                    <div class="canvas-workspace">
+                        
+
+
+                        <!-- Canvas App Main Work Area -->
+                        <main class="main-content">
+                            
+                            <!-- VIEW 1: USER (CLINIC STAFF) VIEW -->
+                            <div id="userView" class="view-panel">
+                                
+
+
+                                <!-- Unified Stepper Workflow Sub-view -->
+                                <div id="workflowSubView" style="display: none;">
+                                    <div class="content-header">
+                                        <div class="content-title">
+                                            <h2>CHAS Claim Submission Workflow</h2>
+                                            <p>Dataverse transaction pipeline</p>
+                                        </div>
+                                        <button class="btn btn-secondary" onclick="exitWorkflow()">Exit to Dashboard</button>
+                                    </div>
+
+                                    <!-- Progress Bar Stepper container -->
+                                    <div class="stepper-container" style="margin-top: 15px;">
+                                        <div class="stepper">
+                                            <div class="stepper-line">
+                                                <div id="stepperLineFill" class="stepper-line-fill"></div>
+                                            </div>
+                                            
+                                            <div class="step-node active" id="node1" onclick="jumpToStep(1)">
+                                                <div class="step-circle">1</div>
+                                                <div class="step-label">Patient Visit</div>
+                                            </div>
+                                            <div class="step-node" id="node2" onclick="jumpToStep(2)">
+                                                <div class="step-circle">2</div>
+                                                <div class="step-label">Treatment</div>
+                                            </div>
+                                            <div class="step-node" id="node3" onclick="jumpToStep(3)">
+                                                <div class="step-circle">3</div>
+                                                <div class="step-label">Billing</div>
+                                            </div>
+                                            <div class="step-node" id="node4" onclick="jumpToStep(4)">
+                                                <div class="step-circle">4</div>
+                                                <div class="step-label">Claim Prep</div>
+                                            </div>
+                                            <div class="step-node" id="node5" onclick="jumpToStep(5)">
+                                                <div class="step-circle">5</div>
+                                                <div class="step-label">Submission</div>
+                                            </div>
+                                            <div class="step-node" id="node6" onclick="jumpToStep(6)">
+                                                <div class="step-circle">6</div>
+                                                <div class="step-label">MOH Review</div>
+                                            </div>
+                                            <div class="step-node" id="node7" onclick="jumpToStep(7)">
+                                                <div class="step-circle">7</div>
+                                                <div class="step-label">Reimbursement</div>
+                                            </div>
+                                            <div class="step-node" id="node8" onclick="jumpToStep(8)">
+                                                <div class="step-circle">8</div>
+                                                <div class="step-label">Record Keep</div>
+                                            </div>
+                                        </div>
+                                        <div id="activeStepTitleDisplay" class="active-step-title-display" style="margin-top: 15px;">
+                                            Step 1: Patient Visit & Eligibility Verification
+                                        </div>
+                                    </div>
+
+                                    <!-- Flow Panels -->
+                                    <div class="workflow-layout" style="margin-top: 20px;">
+                                        
+                                        <!-- STEP 1: PATIENT VISIT & ELIGIBILITY VERIFICATION -->
+                                        <div class="panel active" id="panel1">
+                                                <div class="panel-header">
+                                                    <h3>Step 1: Patient Verification & CHAS Card Scanning</h3>
+                                                    <div style="display:flex; gap:8px; align-items:center;">
+                                                        <!-- AI Speech Dictation Trigger Button -->
+                                                        <button type="button" class="btn-speech-dictation" id="dictationBtn" onclick="toggleSpeechDictation()" title="Use AI Voice-to-Claim Dictation" style="display: inline-flex; align-items: center; gap: 6px;">
+                                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                                                            AI Voice
+                                                        </button>
+                                                        <span class="badge badge-blue">CMS FRONTDESK</span>
+                                                    </div>
+                                                </div>
+                                                <div class="panel-body">
+                                                    
+                                                    <!-- Speech Dictation Overlay Panel -->
+                                                    <div id="speechDictationPanel" class="speech-dictation-panel" style="display:none;">
+                                                        <div class="speech-header">
+                                                            <h4 style="display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px;">
+                                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                                                                AI Speech-to-Claim Dictation
+                                                            </h4>
+                                                            <button class="speech-close-btn" onclick="toggleSpeechDictation()">×</button>
+                                                        </div>
+                                                        <div class="speech-body">
+                                                            <div class="dictation-status-row">
+                                                                <div id="dictationMicIcon" class="dictation-mic-icon" style="display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px;">
+                                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+                                                                </div>
+                                                                <span id="dictationStatusText">Ready. Click Record or select a Preset Scenario.</span>
+                                                            </div>
+                                                            
+                                                            <!-- Wave Animation -->
+                                                            <div id="dictationWave" class="dictation-wave">
+                                                                <span></span><span></span><span></span><span></span><span></span>
+                                                            </div>
+ 
+                                                            <!-- Transcribed Text Box -->
+                                                            <textarea id="dictationOutput" placeholder="Transcribed claim voice command will appear here..." rows="3"></textarea>
+ 
+                                                            <!-- Voice Presets Selector -->
+                                                            <div class="speech-presets">
+                                                                <label>Simulated Voice Drafts (Click to test):</label>
+                                                                <div class="presets-grid">
+                                                                    <button type="button" class="btn btn-secondary" onclick="presetDictation('tan_blue_complex')">"Tan Min Jie, Acute Complex visit, Consultation $45, Treatment $95"</button>
+                                                                    <button type="button" class="btn btn-secondary" onclick="presetDictation('fatimah_orange_chronic')">"Fatimah Abu Bakar, Chronic Disease Single, Consultation $20, Treatment $80"</button>
+                                                                    <button type="button" class="btn btn-secondary" onclick="presetDictation('lim_pg_preventive')">"Lim Bee Geok, Dental Preventive visit, Consultation $10, Treatment $65"</button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="speech-footer">
+                                                            <button type="button" class="btn btn-secondary" id="btnRecordVoice" onclick="startVoiceRecording()">Record Mic</button>
+                                                            <button type="button" class="btn btn-primary" id="btnProcessSpeech" disabled onclick="processDictatedClaim()" style="display: inline-flex; align-items: center; gap: 6px;">
+                                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                                                Process & Auto-Fill
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                <div class="form-grid">
+                                                    <div class="form-group">
+                                                        <label>Simulate CHAS Card Scanning (AI OCR)</label>
+                                                        <div class="card-upload-area" onclick="triggerCardScan()">
+                                                            <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"></path></svg>
+                                                            <p style="font-weight: 600; font-size: 13px;">Click to Scan Patient's CHAS Card</p>
+                                                            <p style="font-size: 11px; color: var(--text-muted);">Simulates AI Builder Form Processing extraction</p>
+                                                        </div>
+                                                        <!-- Scan selector modal simulation -->
+                                                        <div id="cardSelector" style="display:none;" class="custom-modal-overlay" onclick="event.stopPropagation()">
+                                                            <div class="modal-box glassmorphic-modal" onclick="event.stopPropagation()">
+                                                                <div class="modal-header">
+                                                                    <h4>AI Card Scanner Simulation</h4>
+                                                                    <button class="modal-close-btn" onclick="triggerCardScan()">&times;</button>
+                                                                </div>
+                                                                <div class="modal-body">
+                                                                    <label style="font-size:13px; margin-bottom: 12px; display:block; font-weight: 600;">Select Patient Profile to OCR Scan:</label>
+                                                                    <div style="display:flex; flex-wrap: wrap; gap: 8px;" id="patientScanButtons">
+                                                                        <!-- Seed buttons dynamically -->
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group" style="align-items: center; justify-content: center;">
+                                                        <!-- Interactive CHAS Card Render -->
+                                                        <div id="chasCardPreview" class="chas-card-preview empty">
+                                                            <span>No Card Scanned</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label>Patient NRIC</label>
+                                                        <input type="text" id="nricInput" placeholder="e.g. S1234567A" oninput="onNricInput(this.value)">
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label>Full Name</label>
+                                                        <input type="text" id="nameInput" placeholder="Patient's Full Name" readonly>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label>CHAS Card Type</label>
+                                                        <select id="cardTypeInput" disabled>
+                                                            <option value="None">No Active Card</option>
+                                                            <option value="Blue">CHAS Blue Tier</option>
+                                                            <option value="Orange">CHAS Orange Tier</option>
+                                                            <option value="Green">CHAS Green Tier</option>
+                                                            <option value="Pioneer Generation (PG)">Pioneer Generation (PG)</option>
+                                                            <option value="Merdeka Generation (MG)">Merdeka Generation (MG)</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label>Remaining Subsidy Balance</label>
+                                                        <input type="text" id="balanceInput" placeholder="$0.00" readonly>
+                                                    </div>
+                                                </div>
+
+                                                <!-- OCR scan log/status -->
+                                                <div class="ai-audit-box" id="step1AiStatus" style="display: none;">
+                                                    <div class="ai-icon">AI</div>
+                                                    <div class="ai-content">
+                                                        <h4 id="step1AiTitle">AI Card Reader Active</h4>
+                                                        <p id="step1AiText">Waiting for CHAS Card Upload...</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="panel-footer">
+                                                <div></div>
+                                                <button class="btn btn-primary" id="btnNext1" disabled onclick="nextStep(2)">Verify & Continue</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- STEP 2: CONSULTATION & TREATMENT -->
+                                        <div class="panel" id="panel2">
+                                            <div class="panel-header">
+                                                <h3>Step 2: Consultation & Treatment Records</h3>
+                                                <span class="badge badge-blue">DOCTOR'S TERMINAL</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <!-- AI Invoice OCR Section (Premium Accordion) -->
+                                                <details class="premium-accordion">
+                                                    <summary class="accordion-summary">
+                                                        <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="12" cy="5" r="2"></circle><path d="M12 7v4"></path><line x1="8" y1="16" x2="8" y2="16"></line><line x1="16" y1="16" x2="16" y2="16"></line></svg>
+                                                            Smart AI Feature: Invoice Parser (AI Builder OCR)
+                                                        </span>
+                                                        <svg class="accordion-arrow" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"></path></svg>
+                                                    </summary>
+                                                    <div class="invoice-upload-row form-group" style="margin-bottom: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; flex-direction: column; align-items: flex-start; margin-top: 12px;">
+                                                        <label>Select Mock Invoice Document</label>
+                                                        <div style="display: flex; gap: 12px; align-items: center; width: 100%;">
+                                                            <select id="invoiceTemplateSelect" style="flex: 1; padding: 10px 14px;">
+                                                                <option value="" disabled selected>-- Select Mock Invoice Document --</option>
+                                                                <option value="invoice_gp003_respiratory.pdf">invoice_gp003_respiratory.pdf (Acute Complex)</option>
+                                                                <option value="invoice_dt002_wisdom_extraction.pdf">invoice_dt002_wisdom_extraction.pdf (Dental Surgical)</option>
+                                                                <option value="invoice_gp005_viral_pharyngitis.pdf">invoice_gp005_viral_pharyngitis.pdf (Acute Simple)</option>
+                                                            </select>
+                                                            <button type="button" class="invoice-ocr-btn" onclick="runInvoiceOcr()" style="display: inline-flex; align-items: center; gap: 6px;">
+                                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                                                Run OCR Parser
+                                                            </button>
+                                                        </div>
+                                                        <span id="ocrStatusMsg" style="font-size: 11px; color: var(--text-muted); font-style: italic; margin-top: 4px;">
+                                                            Select a mock PDF invoice to simulate Power Apps AI Builder extracting diagnosis and consultation/treatment fees automatically.
+                                                        </span>
+                                                    </div>
+                                                </details>
+
+                                                <div class="form-grid">
+                                                    <div class="form-group">
+                                                        <label>Select Treatment/Visit Type</label>
+                                                        <select id="visitTypeSelect" onchange="calculateSubsidy()">
+                                                            <option value="" disabled selected>-- Select Clinic Visit Type --</option>
+                                                            <option value="Acute Simple">Acute (Simple) - standard fever, cold, checkups</option>
+                                                            <option value="Acute Complex">Acute (Complex) - chronic flareups, multiple simple visits</option>
+                                                            <option value="Chronic Single">Chronic Disease (Single)</option>
+                                                            <option value="Chronic Joint">Chronic Diseases (Joint / Multiple)</option>
+                                                            <option value="Dental Preventive">Dental (Preventive) - scaling, polishing</option>
+                                                            <option value="Dental Surgical">Dental (Surgical) - extraction, wisdom removal</option>
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label>Consultation Service Notes</label>
+                                                        <textarea rows="3" id="serviceNotesArea" placeholder="Enter clinical diagnosis and service records..."></textarea>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="panel-footer">
+                                                <button class="btn btn-secondary" onclick="prevStep(1)">Back</button>
+                                                <button class="btn btn-primary" id="btnNext2" disabled onclick="nextStep(3)">Record Service</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- STEP 3: BILLING & SUBSIDY AUTO-CALCULATION -->
+                                        <div class="panel" id="panel3">
+                                            <div class="panel-header">
+                                                <h3>Step 3: Billing & Subsidy Deductions</h3>
+                                                <span class="badge badge-blue">CMS BILLING MODULE</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div class="form-grid">
+                                                    <div class="form-group">
+                                                        <label>Consultation Charge ($)</label>
+                                                        <input type="number" id="feeConsultation" value="0.00" step="0.5" oninput="calculateSubsidy()">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Treatment / Medical Items Charge ($)</label>
+                                                        <input type="number" id="feeTreatment" value="0.00" step="0.5" oninput="calculateSubsidy()">
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Gross Invoice Bill</label>
+                                                        <input type="text" id="feeGross" value="$0.00" readonly>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Power Fx Subsidies Auto-Calculation</label>
+                                                        <input type="text" id="feeSubsidy" value="-$0.00" style="color: var(--accent-green); font-weight: 700;" readonly>
+                                                        <span style="font-size: 11px; color: var(--text-muted); font-style: italic;" id="powerFxFormulaLabel">
+                                                            Formula: Calculated dynamically based on card and remaining balance.
+                                                        </span>
+                                                    </div>
+                                                    <div class="form-group" style="grid-column: 1/-1;">
+                                                        <label>Net Patient Payable Amount</label>
+                                                        <input type="text" id="feePatientPaid" value="$0.00" style="font-size: 18px; font-weight: 800; background-color: #f1f5f9;" readonly>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="panel-footer">
+                                                <button class="btn btn-secondary" onclick="prevStep(2)">Back</button>
+                                                <button class="btn btn-primary" id="btnNext3" onclick="nextStep(4)">Generate Bill</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- STEP 4: CLAIM PREPARATION & AI PRE-AUDIT -->
+                                        <div class="panel" id="panel4">
+                                            <div class="panel-header">
+                                                <h3>Step 4: Claim Preparation & AI Pre-Audit Check</h3>
+                                                <span class="badge badge-blue">CMS AUDIT ENGINE</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <p style="font-size:14px;">The system compiles all billing parameters into a standard Dataverse record and performs an **AI pre-audit analysis** to evaluate the risk of rejection by MOH prior to lodgement.</p>
+                                                
+                                                <div class="split-column" style="margin-top: 15px;">
+                                                    <div class="table-container" style="padding: 16px;">
+                                                        <h4 style="margin-bottom: 12px; font-size: 14px;">Claim Summary Payload</h4>
+                                                        <div style="font-size: 13px; display: grid; gap: 8px;">
+                                                            <div><strong>Patient:</strong> <span id="summaryPatientName"></span> (<span id="summaryPatientNric"></span>)</div>
+                                                            <div><strong>Subsidy Category:</strong> <span id="summaryCardType"></span></div>
+                                                            <div><strong>Visit Code:</strong> <span id="summaryVisitType"></span></div>
+                                                            <div><strong>Invoice Amount:</strong> <span id="summaryGross"></span></div>
+                                                            <div><strong>Applied Subsidy:</strong> <span id="summarySubsidy"></span></div>
+                                                            <div><strong>Co-Pay:</strong> <span id="summaryCopay"></span></div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- AI Audit Box Output -->
+                                                    <div class="ai-audit-box scanning" id="aiAuditStatusBox">
+                                                        <div class="ai-icon" id="aiAuditIcon" style="display: inline-flex; align-items: center; justify-content: center; animation: spin 4s linear infinite;">
+                                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                                        </div>
+                                                        <div class="ai-content">
+                                                            <h4 id="aiAuditTitle">AI Claim Audit Pending</h4>
+                                                            <p id="aiAuditText">Analysing billing codes and patient constraints against MOH guidelines...</p>
+                                                             <div id="aiRiskScoreContainer" style="margin-top: 8px; font-size:12px; display:none;">
+                                                                 <strong>MOH Rejection Risk Score:</strong> <span id="aiRiskScoreVal">0%</span>
+                                                                 
+                                                                 <div id="autoFixContainer" style="display: none; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                                                                     <p style="font-size: 11px; margin-bottom: 8px; color: var(--text-main);">
+                                                                         <span style="display: inline-flex; align-items: center; gap: 4px; color: var(--accent-orange);">
+                                                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A5 5 0 0 0 8 8c0 1 .3 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><line x1="9" y1="18" x2="15" y2="18"></line><line x1="10" y1="22" x2="14" y2="22"></line></svg>
+                                                                             <strong>AI Smart Suggestion:</strong>
+                                                                         </span> Pre-Audit detected anomalies that can be auto-resolved.
+                                                                     </p>
+                                                                     <button type="button" class="btn btn-secondary" style="font-size: 11px; padding: 6px 12px; border-color: var(--accent-orange); color: var(--accent-orange); display: inline-flex; align-items: center; gap: 6px;" onclick="applyAutoFix()">
+                                                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                                                                         Auto-Heal Claim Settings
+                                                                     </button>
+                                                                 </div>
+                                                             </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="panel-footer">
+                                                <button class="btn btn-secondary" onclick="prevStep(3)">Back</button>
+                                                <button class="btn btn-primary" id="btnNext4" onclick="nextStep(5)">Proceed to Submit</button>
+                                            </div>
+                                        </div>
+ 
+                                        <!-- STEP 5 & 6: SUBMISSION & PROCESSING (AUTOMATION SIMULATOR) -->
+                                        <div class="panel" id="panel5">
+                                            <div class="panel-header">
+                                                <h3>Step 5 & 6: MOH Submission Pipeline (Power Automate Cloud Flow)</h3>
+                                                <span class="badge badge-blue">POWER AUTOMATE CLOUD TRIGGER</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <p>Clicking submit initiates a **Power Automate Cloud Flow** that securely transmits the claim to the MOH gateway. The status will update from **Pending Submission** to **Submitted** and wait for approval.</p>
+ 
+                                                <!-- Interactive Submission Automation Card -->
+                                                <div class="table-container" style="padding: 24px; text-align: center; background: #faf5ff; border-color: #d8b4fe;">
+                                                    <h4 style="color: #6b21a8; margin-bottom: 12px;" id="submitFlowTitle">Cloud Submission Flow Status</h4>
+                                                    
+                                                    <div class="loader-bar" id="submissionLoader" style="display:none;">
+                                                        <div class="loader-progress" id="submissionLoaderBar"></div>
+                                                    </div>
+ 
+                                                    <div style="margin: 15px 0; font-size: 13px;" id="submitStatusText">
+                                                        Ready to execute cloud pipeline `MOH-Claim-Lodgement-Flow`
+                                                    </div>
+ 
+                                                    <button class="btn btn-primary" id="btnRunFlow" onclick="runAutomateSubmissionFlow()" style="display: inline-flex; align-items: center; gap: 6px;">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                                        Submit to MOH Portal
+                                                    </button>
+                                                </div>
+                                                
+                                                <div class="split-column" id="transactionSummaryRow" style="display:none;">
+                                                    <div class="table-container" style="padding: 16px;">
+                                                        <h4 style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">MOH Claim Audit Outcome</h4>
+                                                        <div id="mohStatusBadge">Processing...</div>
+                                                    </div>
+                                                    <div class="table-container" style="padding: 16px;">
+                                                        <h4 style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">CorpPass Reference ID</h4>
+                                                        <code style="font-weight: 700;" id="corppassTxText">-</code>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="panel-footer">
+                                                <button class="btn btn-secondary" id="btnBack5" onclick="prevStep(4)">Back</button>
+                                                <button class="btn btn-primary" id="btnNext5" disabled onclick="nextStep(7)">Verify Reimbursement</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- STEP 7: REIMBURSEMENT -->
+                                        <div class="panel" id="panel7">
+                                            <div class="panel-header">
+                                                <h3>Step 7: MOH Reimbursement Verification</h3>
+                                                <span class="badge badge-blue">FINANCE MODULE</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div class="form-grid">
+                                                    <div class="form-group">
+                                                        <label>Reimbursement Bank Account</label>
+                                                        <input type="text" id="reimbBankAcc" value="DBS Bank *******4920" readonly>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Approved Subsidy Amount</label>
+                                                        <input type="text" id="reimbAmount" value="$0.00" style="color: var(--accent-green); font-weight:700;" readonly>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>MOH Payment Transfer Date</label>
+                                                        <input type="text" id="reimbDate" placeholder="Awaiting Transfer Details" readonly>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Transaction Reference ID</label>
+                                                        <input type="text" id="reimbRef" placeholder="Awaiting Payment Reference" readonly>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="ai-audit-box pass" id="reimbStatusBox">
+                                                    <div class="ai-icon" style="display: inline-flex; align-items: center; justify-content: center; color: var(--accent-green);">
+                                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                                    </div>
+                                                    <div class="ai-content">
+                                                        <h4 id="reimbStatusTitle">Payment Audit</h4>
+                                                        <p id="reimbStatusText">Awaiting disbursement from Ministry of Health...</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="panel-footer">
+                                                <button class="btn btn-secondary" onclick="prevStep(5)">Back</button>
+                                                <button class="btn btn-primary" id="btnNext7" disabled onclick="nextStep(8)">Match Records</button>
+                                            </div>
+                                        </div>
+ 
+                                        <!-- STEP 8: RECORD KEEPING & COMPLIANCE -->
+                                        <div class="panel" id="panel8">
+                                            <div class="panel-header">
+                                                <h3>Step 8: Payment Reconciliation & Compliance Closing</h3>
+                                                <span class="badge badge-green">AUDIT COMPLETED</span>
+                                            </div>
+                                            <div class="panel-body">
+                                                <div style="text-align: center; padding: 30px;">
+                                                    <div style="width: 80px; height: 80px; border-radius: 50%; background-color: var(--accent-green-light); color: var(--accent-green); display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 20px;">
+                                                        ✓
+                                                    </div>
+                                                    <h2 style="color: var(--secondary); font-weight: 800;">Claim Fully Closed & Reconciled</h2>
+                                                    <p style="color: var(--text-muted); max-width: 500px; margin: 10px auto 20px; font-size: 14px;">
+                                                        This claim has been checked by AI, approved by MOH via Power Automate Cloud Flows, reimbursed to DBS bank, and reconciled in Dataverse for audit compliance.
+                                                    </p>
+                                                    
+                                                    <button class="btn btn-primary" onclick="exitWorkflow()">
+                                                        Return to Clinic Dashboard
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="panel-footer">
+                                                <button class="btn btn-secondary" onclick="prevStep(7)">Back</button>
+                                                <div></div>
+                                            </div>
+                                        </div>
+ 
+                                    </div>
+                                </div>
+ 
+                            </div>
+ 
+                            <!-- VIEW 2: ADMIN (HQ ADMINISTRATOR) VIEW -->
+                            <div id="adminView" class="view-panel" style="display: none;">
+                                
+                                <div class="content-header">
+                                    <div class="content-title">
+                                        <h2>CHAS HQ Executive Dashboard</h2>
+                                        <p>Real-time oversight for 130 clinic networks</p>
+                                    </div>
+                                    <div class="header-actions">
+                                        <div class="view-mode-toggle">
+                                            <button class="toggle-btn active" id="btnAdminViewList" onclick="toggleAdminViewMode('list')">List Dashboard</button>
+                                            <button class="toggle-btn" id="btnAdminViewKanban" onclick="toggleAdminViewMode('kanban')">Kanban Pipeline</button>
+                                        </div>
+                                        <button class="btn btn-secondary" onclick="refreshAdminData()" style="display: inline-flex; align-items: center; gap: 6px;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                                            Sync Dataverse
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- LIST DASHBOARD CONTAINER -->
+                                <div id="adminListDashboardContainer">
+                                    <!-- Metrics Cards Grid -->
+                                    <div class="metrics-grid">
+                                        <div class="metric-card primary">
+                                            <div class="metric-info">
+                                                <h5>Network Claims (30d)</h5>
+                                                <div class="metric-value" id="valAdminClaimCount">1,842</div>
+                                                <div class="metric-trend up">↑ 12.3% vs last month</div>
+                                            </div>
+                                            <div class="metric-icon">
+                                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                            </div>
+                                        </div>
+                                        <div class="metric-card green">
+                                            <div class="metric-info">
+                                                <h5>Total Subsidies Claimed</h5>
+                                                <div class="metric-value" id="valAdminSubsidyAmount">$142,504.20</div>
+                                                <div class="metric-trend up">↑ 8.5% approval</div>
+                                            </div>
+                                            <div class="metric-icon">
+                                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                            </div>
+                                        </div>
+                                        <div class="metric-card blue">
+                                            <div class="metric-info">
+                                                <h5>Claim Success Rate</h5>
+                                                <div class="metric-value" id="valAdminSuccessRate">99.1%</div>
+                                                <div class="metric-trend up">↑ AI avoid rejection</div>
+                                            </div>
+                                            <div class="metric-icon">
+                                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                            </div>
+                                        </div>
+                                        <div class="metric-card orange">
+                                            <div class="metric-info">
+                                                <h5>AI Pre-Audit Rejections Saved</h5>
+                                                <div class="metric-value" id="valAdminAuditSaves">38 Claims</div>
+                                                <div class="metric-trend up">Saved $4,892.50</div>
+                                            </div>
+                                            <div class="metric-icon">
+                                                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Interactive Singapore Map Widget -->
+                                    <div class="analytics-card" style="margin-bottom: 24px; margin-top: 24px;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                            <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--secondary);">Geographical Claim Distribution (Singapore Map)</h3>
+                                            <span id="selectedRegionFilterText" class="badge badge-gray" style="text-transform: none; font-size: 12px; padding: 6px 12px;">Active Filter: None (Showing All Clinics)</span>
+                                        </div>
+                                        <div class="sg-map-container">
+                                            <svg viewBox="0 0 800 350" width="100%" height="100%" style="max-height: 220px;">
+                                                <path d="M 370 140 L 450 140 L 480 200 L 440 240 L 370 240 L 330 180 Z" class="sg-region-polygon Central" onclick="selectMapRegion('Central')" id="mapRegionCentral" />
+                                                <path d="M 120 140 L 330 180 L 370 240 L 300 290 L 150 290 L 100 220 Z" class="sg-region-polygon West" onclick="selectMapRegion('West')" id="mapRegionWest" />
+                                                <path d="M 450 140 L 680 140 L 650 240 L 480 200 Z" class="sg-region-polygon East" onclick="selectMapRegion('East')" id="mapRegionEast" />
+                                                <path d="M 220 50 L 520 50 L 450 140 L 370 140 L 330 180 Z" class="sg-region-polygon North" onclick="selectMapRegion('North')" id="mapRegionNorth" />
+                                                <path d="M 370 240 L 440 240 L 480 200 L 480 260 L 420 300 L 350 280 Z" class="sg-region-polygon South" onclick="selectMapRegion('South')" id="mapRegionSouth" />
+                                                
+                                                <text x="400" y="185" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle" pointer-events="none">Central</text>
+                                                <text x="210" y="210" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle" pointer-events="none">West</text>
+                                                <text x="540" y="170" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle" pointer-events="none">East</text>
+                                                <text x="370" y="110" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle" pointer-events="none">North</text>
+                                                <text x="425" y="270" fill="#1e293b" font-size="11" font-weight="bold" text-anchor="middle" pointer-events="none">South</text>
+                                            </svg>
+                                            <div class="sg-map-legend">
+                                                <div class="legend-item"><div class="legend-color" style="background-color: #7c3aed;"></div>Central</div>
+                                                <div class="legend-item"><div class="legend-color" style="background-color: #10b981;"></div>West</div>
+                                                <div class="legend-item"><div class="legend-color" style="background-color: #f59e0b;"></div>East</div>
+                                                <div class="legend-item"><div class="legend-color" style="background-color: #0ea5e9;"></div>North</div>
+                                                <div class="legend-item"><div class="legend-color" style="background-color: #f43f5e;"></div>South</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Charts Simulation Row -->
+                                    <div class="admin-summary-grid">
+                                        <div class="analytics-card">
+                                            <h3>Claim Subsidies by Geographic Region</h3>
+                                            <div class="chart-sim" id="regionChart">
+                                                <!-- Filled by JS -->
+                                            </div>
+                                        </div>
+                                        <div class="analytics-card">
+                                            <h3>CHAS Card Distribution</h3>
+                                            <div class="chart-sim" id="cardDistributionChart">
+                                                <!-- Filled by JS -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Discrepancy & AI Flagged Alerts -->
+                                    <div class="table-container" style="margin-top: 24px;">
+                                        <div class="panel-header" style="border: none; margin: 0; padding: 20px; background-color: var(--accent-red-light);">
+                                            <h3 style="color: var(--accent-red); display: flex; align-items: center; gap: 8px;">
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                                AI Pre-Audit Flags / Pending Audits
+                                            </h3>
+                                        </div>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Claim ID</th>
+                                                    <th>Clinic</th>
+                                                    <th>Patient</th>
+                                                    <th>Visit Type</th>
+                                                    <th>Subsidy Amount</th>
+                                                    <th>Risk Score</th>
+                                                    <th>Anomaly Description</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="adminFlaggedClaimsTable">
+                                                <!-- Populated by JS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- Clinic Network List -->
+                                    <div class="table-container" style="margin-top: 24px;">
+                                        <div class="panel-header" style="border: none; margin: 0; padding: 20px;">
+                                            <h3>All 130 Clinics - Submission Performance Summary</h3>
+                                        </div>
+                                        <div style="max-height: 400px; overflow-y: auto;">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th>Clinic Code</th>
+                                                        <th>Clinic Name</th>
+                                                        <th>Region</th>
+                                                        <th>Active Claims</th>
+                                                        <th>Total Claimed</th>
+                                                        <th>Flagged Ratio</th>
+                                                        <th>Bank Account Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="adminClinicsTable">
+                                                    <!-- Populated by JS -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- KANBAN PIPELINE BOARD CONTAINER (Toggled by user) -->
+                                <div id="adminKanbanPipelineContainer" style="display:none; margin-top:20px;">
+                                    <div class="kanban-board">
+                                        
+                                        <!-- Column: Draft -->
+                                        <div class="kanban-column" id="kanbanColDraft">
+                                            <div class="kanban-column-header draft">
+                                                <span>Draft</span>
+                                                <span class="kanban-count" id="kanbanCountDraft">0</span>
+                                            </div>
+                                            <div class="kanban-cards-area" id="kanbanAreaDraft"></div>
+                                        </div>
+
+                                        <!-- Column: Submitted -->
+                                        <div class="kanban-column" id="kanbanColSubmitted">
+                                            <div class="kanban-column-header submitted">
+                                                <span>Submitted</span>
+                                                <span class="kanban-count" id="kanbanCountSubmitted">0</span>
+                                            </div>
+                                            <div class="kanban-cards-area" id="kanbanAreaSubmitted"></div>
+                                        </div>
+
+                                        <!-- Column: Approved -->
+                                        <div class="kanban-column" id="kanbanColApproved">
+                                            <div class="kanban-column-header approved">
+                                                <span>Approved</span>
+                                                <span class="kanban-count" id="kanbanCountApproved">0</span>
+                                            </div>
+                                            <div class="kanban-cards-area" id="kanbanAreaApproved"></div>
+                                        </div>
+
+                                        <!-- Column: Flagged/Error -->
+                                        <div class="kanban-column" id="kanbanColFlagged">
+                                            <div class="kanban-column-header flagged">
+                                                <span>Flagged / Anomalies</span>
+                                                <span class="kanban-count" id="kanbanCountFlagged">0</span>
+                                            </div>
+                                            <div class="kanban-cards-area" id="kanbanAreaFlagged"></div>
+                                        </div>
+
+                                        <!-- Column: Reimbursed -->
+                                        <div class="kanban-column" id="kanbanColReimbursed">
+                                            <div class="kanban-column-header reimbursed">
+                                                <span>Reimbursed (Settled)</span>
+                                                <span class="kanban-count" id="kanbanCountReimbursed">0</span>
+                                            </div>
+                                            <div class="kanban-cards-area" id="kanbanAreaReimbursed"></div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- SHARED VIEW: GLOBAL CLAIMS LIST MANAGER -->
+                            <div id="claimsListView" class="view-panel" style="display: none;">
+                                <div class="content-header">
+                                    <div class="content-title">
+                                        <h2>Claims Database Manager</h2>
+                                        <p>Direct view into Dataverse core table records</p>
+                                    </div>
+                                    <div class="header-actions">
+                                        <!-- Excel Export & Import Toolbar -->
+                                        <button class="btn btn-secondary" onclick="exportClaimsToExcel()" title="Export filtered rows to CSV" style="display: inline-flex; align-items: center; gap: 6px;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                            Export to Excel
+                                        </button>
+                                        <button class="btn btn-secondary" onclick="toggleImportWizard()" title="Bulk Upload from Excel Sheet" style="display: inline-flex; align-items: center; gap: 6px;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                            Import Spreadsheet
+                                        </button>
+                                        <input type="text" id="dbSearchInput" placeholder="Search NRIC, Claim ID..." oninput="filterDatabaseClaims()">
+                                        <select id="dbStatusFilter" onchange="filterDatabaseClaims()">
+                                            <option value="">All Statuses</option>
+                                            <option value="Draft">Draft</option>
+                                            <option value="Pending Submission">Pending Submission</option>
+                                            <option value="Submitted">Submitted</option>
+                                            <option value="Approved">Approved</option>
+                                            <option value="Flagged/Error">Flagged/Error</option>
+                                            <option value="Reimbursed">Reimbursed</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Excel Import Wizard Modal Overlay -->
+                                <div id="excelImportWizard" class="excel-import-wizard" style="display:none;">
+                                    <div class="wizard-box">
+                                        <div class="wizard-header">
+                                            <h4 style="display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px;">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                                Dataverse Excel Claims Import Wizard
+                                            </h4>
+                                            <button class="wizard-close-btn" onclick="toggleImportWizard()">×</button>
+                                        </div>
+                                        <div class="wizard-body">
+                                            <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Simulates a bulk Power Automate import parser. Select an offline spreadsheet template to validate and sync with Dataverse.</p>
+                                            
+                                            <div class="excel-drop-zone" onclick="triggerImportFileSelect()">
+                                                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" width="32" height="32" style="color:var(--accent-green); margin-bottom:6px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                <p style="font-size:13px; font-weight:600;">Click to select mock spreadsheet template</p>
+                                                <span style="font-size:10px; color:var(--text-muted);" id="importFileName">No file selected (.csv or .xlsx)</span>
+                                            </div>
+
+                                            <div id="importSimulatorSelector" style="display:none; background:#f8fafc; padding:10px; border-radius:6px; border:1px solid var(--border-color); margin-top:8px;">
+                                                <div style="display:flex; flex-direction:column; gap:6px;">
+                                                    <button class="btn btn-secondary" style="font-size:11px;" onclick="simulateFileImport('claims_batch_east_accidents.xlsx')">claims_batch_east_accidents.xlsx (4 Claims, Clean)</button>
+                                                    <button class="btn btn-secondary" style="font-size:11px;" onclick="simulateFileImport('claims_batch_north_dental.xlsx')">claims_batch_north_dental.xlsx (3 Claims, includes 1 expired card)</button>
+                                                </div>
+                                            </div>
+
+                                            <div id="importLogs" class="import-logs" style="display:none;">
+                                                <!-- Import logs display -->
+                                            </div>
+                                        </div>
+                                        <div class="wizard-footer">
+                                            <button class="btn btn-secondary" onclick="toggleImportWizard()">Cancel</button>
+                                            <button class="btn btn-primary" id="btnExecuteImport" disabled onclick="executeSpreadsheetImport()" style="display: inline-flex; align-items: center; gap: 6px;">
+                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                                                Sync to Dataverse
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-container" style="margin-top: 24px;">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 40px; text-align: center;"><input type="checkbox" id="selectAllGlobalClaims" onchange="toggleSelectAllClaims('global', this.checked)"></th>
+                                                <th>Claim ID</th>
+                                                <th>Clinic Name</th>
+                                                <th>Patient NRIC</th>
+                                                <th>Patient Name</th>
+                                                <th>Card Type</th>
+                                                <th>Visit Date</th>
+                                                <th>Visit Type</th>
+                                                <th>Applied Subsidy</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="globalClaimsTableBody">
+                                            <!-- Populated by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </main>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- PAGE 3: MOH POLICY RATES (tabPolicy) -->
+            <div id="pagePolicy" class="portal-page portal-page-standard">
+                <div class="page-standard-header">
+                    <h2>MOH Policy Guidelines & Rate Framework</h2>
+                    <p>Centralized Dataverse table: `MOH_Policy_Rates` synced in real-time with the Ministry database.</p>
+                </div>
+
+                <div class="split-column" style="gap:24px; margin-top:20px;">
+                    <!-- Rates Table View -->
+                    <div class="table-container" style="flex:2;">
+                        <div class="panel-header" style="border:none; margin:0; padding:15px 20px; display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="margin:0;">Active Subsidy Guidelines Table</h3>
+                            <button class="btn btn-secondary" style="font-size:11px; padding:4px 8px;" onclick="resetPolicyRates()">Reset Standard Rates</button>
+                        </div>
+                        <table class="policy-rates-table">
+                            <thead>
+                                <tr>
+                                    <th>CHAS Card Category</th>
+                                    <th>Visit & Treatment Code</th>
+                                    <th>Max Subsidy Limit ($)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="policyRatesTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- AI Policy circular rates parser -->
+                    <div class="analytics-card" style="flex:1;">
+                        <h3 style="color:var(--secondary); font-size:15px; font-weight:700; margin-bottom:12px;">MOH circular Rate Parser (AI Builder)</h3>
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Upload a official Ministry circular notifying rate adjustments. The system uses AI Document Processing to extract updates and update Dataverse limits.</p>
+                        
+                        <div class="circular-uploader-dropzone" onclick="triggerCircularSelect()">
+                            <svg fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24" width="36" height="36" style="color:var(--primary); margin-bottom:8px;"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"></path></svg>
+                            <h4 style="font-size:13px; font-weight:600; margin-bottom:4px;">Drag & Drop Circular PDF</h4>
+                            <span id="circularFileName" style="font-size:11px; color:var(--text-muted);">or click to choose mock circular</span>
+                        </div>
+
+                        <!-- Selector modal -->
+                        <div id="circularSelector" style="display:none;" class="custom-modal-overlay" onclick="event.stopPropagation()">
+                             <div class="modal-box glassmorphic-modal" onclick="event.stopPropagation()">
+                                 <div class="modal-header">
+                                     <h4>MOH Circular Rate Parser</h4>
+                                     <button class="modal-close-btn" onclick="triggerCircularSelect()">&times;</button>
+                                 </div>
+                                 <div class="modal-body">
+                                     <label style="font-size:13px; margin-bottom: 12px; display:block; font-weight: 600;">Select Mock Circular PDF:</label>
+                                     <div style="display:flex; flex-direction:column; gap:8px;">
+                                         <button type="button" class="btn btn-secondary" style="font-size:12px; padding: 10px 14px;" onclick="simulateCircularParse('moh_circular_acute_raise.txt')">moh_circular_acute_raise.txt (Acute Complex limit to $155)</button>
+                                         <button type="button" class="btn btn-secondary" style="font-size:12px; padding: 10px 14px;" onclick="simulateCircularParse('moh_circular_dental_topup.txt')">moh_circular_dental_topup.txt (PG Dental Surgical to $320)</button>
+                                     </div>
+                                 </div>
+                             </div>
+                         </div>
+
+                        <!-- Parse Outcomes -->
+                        <div id="circularParseOutcome" class="ai-audit-box pass" style="display:none; margin-top:15px; font-size:12px;">
+                            <div class="ai-icon">✓</div>
+                            <div class="ai-content">
+                                <h4 style="font-size:12px; margin:0;" id="circularOutcomeTitle">AI Parser Successful</h4>
+                                <p style="margin:4px 0 0;" id="circularOutcomeText">Rates successfully parsed and written to database.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: SYSTEM LOGS & MONITOR (tabLogs) -->
+            <div id="pageLogs" class="portal-page portal-page-standard">
+                <div class="page-standard-header">
+                    <h2>Connectivity & Power Automate execution Monitor</h2>
+                    <p>Monitor Dataverse integration status, API latencies, and background flow logs.</p>
+                </div>
+
+                <div class="metrics-grid" style="margin-top:20px;">
+                    <div class="metric-card primary" style="background:#faf8f5;">
+                        <div class="metric-info">
+                            <h5>Dataverse Connection</h5>
+                            <div class="metric-value" style="font-size: 20px; color:var(--accent-green);">ONLINE (ACTIVE)</div>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top:4px;">Synced via secure OAuth REST endpoint</p>
+                        </div>
+                    </div>
+                    <div class="metric-card blue" style="background:#faf8f5;">
+                        <div class="metric-info">
+                            <h5>Avg API Latency</h5>
+                            <div class="metric-value" id="valLatency">142 ms</div>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top:4px;">Dataverse CRUD transaction speed</p>
+                        </div>
+                    </div>
+                    <div class="metric-card green" style="background:#faf8f5;">
+                        <div class="metric-info">
+                            <h5>Flow Success Rate</h5>
+                            <div class="metric-value">98.4%</div>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top:4px;">185 succeeded / 3 failed (30 days)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings row -->
+                <div class="analytics-card" style="margin-top:24px; padding:15px 20px;">
+                    <h3 style="font-size:15px; font-weight:700; margin-bottom:12px;">Sync Settings & Offline Queue</h3>
+                    <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <input type="checkbox" id="chkOfflineMode" onchange="toggleOfflineMode(this.checked)">
+                            <label for="chkOfflineMode" style="margin:0; font-size:13px; font-weight:500;">Simulate Offline Mode (Queue Transactions locally)</label>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label style="margin:0; font-size:13px;">Sync Interactivity Latency: </label>
+                            <select id="selLatency" onchange="adjustLatency(this.value)" style="padding:4px 8px; font-size:12px;">
+                                <option value="150">Standard Cloud (150ms)</option>
+                                <option value="800">Slow Connection (800ms)</option>
+                                <option value="2500">VPN Router lag (2.5s)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flow execution logs list -->
+                <div class="table-container" style="margin-top:24px;">
+                    <div class="panel-header" style="border:none; margin:0; padding:15px 20px; display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0;">Power Automate Cloud Flow Logs</h3>
+                        <button class="btn btn-secondary" style="font-size:11px; padding:4px 8px;" onclick="clearFlowLogs()">Clear Logs</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Log ID</th>
+                                <th>Cloud Flow Name</th>
+                                <th>Triggered By</th>
+                                <th>Status</th>
+                                <th>Duration</th>
+                                <th>Execution Timestamp</th>
+                                <th>Outcome Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="flowLogsTableBody">
+                            <!-- Filled dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div> <!-- Close main-layout-wrapper -->
+</div> <!-- Close portalShell -->
+
+    <!-- GLOBAL INTERACTIVE COMMAND PALETTE OVERLAY (Ctrl+K) -->
+    <div id="commandPalette" class="command-palette-overlay" style="display:none;" onclick="toggleCommandPalette(event)">
+        <div class="command-palette-box" onclick="event.stopPropagation()">
+            <div class="command-palette-header">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text-muted);"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="commandPaletteInput" placeholder="Type a command or patient name (e.g. 'new', 'admin', 'Tan')..." oninput="runCommandPaletteSearch()">
+            </div>
+            <div class="command-palette-results" id="commandPaletteResults">
+                <!-- Result items loaded dynamically -->
+            </div>
+            <div class="command-palette-footer">
+                <span style="display: inline-flex; align-items: center; gap: 4px;">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A5 5 0 0 0 8 8c0 1 .3 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><line x1="9" y1="18" x2="15" y2="18"></line><line x1="10" y1="22" x2="14" y2="22"></line></svg>
+                    Tip: Type <strong>/</strong> to see all app commands. Press <strong>Esc</strong> to close.
+                </span>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Floating Batch Actions Banner -->
+    <div class="batch-actions-banner" id="batchActionsBanner">
+        <span id="batchCountText">0 Claims Selected</span>
+        <div style="display: flex; gap: 10px;">
+            <button class="batch-btn" style="background-color: var(--accent-blue);" onclick="triggerBatchSubmit()">Submit Selected to MOH</button>
+            <button class="batch-btn" style="background-color: var(--accent-green);" onclick="triggerBatchApprove()">Reconcile Selected</button>
+            <button class="batch-btn" style="background-color: var(--text-muted); border: 1px solid var(--border-color);" onclick="clearBatchSelection()">Cancel</button>
+        </div>
+    </div>
+ 
+    <!-- Floating AI Copilot Trigger Button -->
+    <button class="copilot-trigger-btn" id="copilotTriggerBtn" onclick="toggleCopilot()">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M12 2a10 10 0 0 1 7.54 16.59l.05.04 2.83 2.83a1 1 0 0 1-1.41 1.41l-2.83-2.83-.04-.05A10 10 0 1 1 12 2zm0 2a8 8 0 1 0 5.66 13.66L18 18a1 1 0 0 1 1.41 0l2.13 2.12-1.42-1.42a1 1 0 0 1 0-1.41L20 17.17A8 8 0 0 0 12 4zm0 3a5 5 0 0 1 5 5 1 1 0 0 1-2 0 3 3 0 0 0-3-3 1 1 0 0 1 0-2z" />
+        </svg>
+    </button>
+ 
+    <!-- Slide-out AI Copilot Drawer -->
+    <div class="copilot-drawer" id="copilotDrawer">
+        <div class="copilot-header">
+            <div class="copilot-title-info">
+                <div class="copilot-avatar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: white;"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="12" cy="5" r="2"></circle><path d="M12 7v4"></path><line x1="8" y1="16" x2="8" y2="16"></line><line x1="16" y1="16" x2="16" y2="16"></line></svg>
+                </div>
+                <div>
+                    <h4 style="margin: 0; font-size: 14px;">CHAS Claim Assistant</h4>
+                    <span style="font-size: 10px; opacity: 0.8;">Copilot Studio Powered</span>
+                </div>
+            </div>
+            <button style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;" onclick="toggleCopilot()">×</button>
+        </div>
+        <div class="copilot-chat-body" id="copilotChatBody">
+            <div class="copilot-msg bot">
+                Hello! I am your AI Copilot for CHAS Claims. I can help you check patient remaining balances, identify anomalies, or summarize billing guidelines. What can I help you with today?
+                <div class="copilot-msg-time">Just now</div>
+            </div>
+        </div>
+        <div class="copilot-input-area">
+            <div class="copilot-suggestions">
+                <button class="copilot-chip" onclick="sendCopilotSuggestion('Check Darren Ng remaining balance')">Check Darren Ng balance</button>
+                <button class="copilot-chip" onclick="sendCopilotSuggestion('Show all anomalies')">Show anomalies</button>
+                <button class="copilot-chip" onclick="sendCopilotSuggestion('What are the CHAS PG limits?')">What are PG limits?</button>
+            </div>
+            <div class="copilot-input-row">
+                <input type="text" id="copilotInput" placeholder="Ask a question about claims..." onkeydown="if(event.key === 'Enter') sendCopilotMsg()">
+                <button class="copilot-send-btn" onclick="sendCopilotMsg()">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATAVERSE SYNC STATUS MODAL -->
+    <div id="syncStatusModal" style="display:none;" class="custom-modal-overlay" onclick="event.stopPropagation()">
+        <div class="modal-box glassmorphic-modal" style="max-width: 600px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h4>Dataverse Connection & Sync Monitor</h4>
+                <button class="modal-close-btn" onclick="toggleSyncStatusModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="sync-status-header-row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+                    <div>
+                        <span style="font-size:12px; color:var(--text-muted); display:block; text-transform:uppercase; font-weight:600;">Connection State</span>
+                        <div id="modalConnectionState" style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                    <div>
+                        <span style="font-size:12px; color:var(--text-muted); display:block; text-transform:uppercase; font-weight:600;">Offline Queue</span>
+                        <span id="modalQueueCount" style="font-size: 20px; font-weight: 700; color: var(--secondary);">0 pending</span>
+                    </div>
+                </div>
+
+                <div class="sync-controls-row" style="display:flex; gap:20px; margin-bottom: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; flex-wrap: wrap;">
+                    <div style="flex:1; display:flex; align-items:center; gap:8px; min-width: 200px;">
+                        <input type="checkbox" id="modalOfflineMode" onchange="toggleOfflineMode(this.checked)">
+                        <label for="modalOfflineMode" style="margin:0; font-size:13px; font-weight:500; cursor:pointer;">Simulate Offline Mode (Queue Transactions locally)</label>
+                    </div>
+                    <button class="btn btn-primary" onclick="syncOfflineQueue(); updateSyncModal();" style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        Sync Local Queue
+                    </button>
+                </div>
+
+                <div class="modal-logs-section">
+                    <h5 style="margin: 0 0 10px 0; font-size:13px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Recent Transaction Logs</h5>
+                    <div class="modal-logs-container" style="max-height: 200px; overflow-y: auto; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size:11px;">
+                        <table style="width:100%; border-collapse:collapse;" id="modalLogsTable">
+                            <thead>
+                                <tr style="border-bottom: 1px solid var(--border-color); text-align:left;">
+                                    <th style="padding: 4px 8px;">Flow / Action</th>
+                                    <th style="padding: 4px 8px;">Status</th>
+                                    <th style="padding: 4px 8px;">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalLogsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING GEAR BUTTON FOR SIMULATOR DRAWER -->
+    <button id="simulatorDrawerToggle" class="simulator-drawer-toggle" onclick="toggleSimulatorDrawer()" style="display: none;" title="Toggle Simulator Drawer">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.43l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.991l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.645-.869l.214-1.28z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+        </svg>
+    </button>
+
+    <!-- Announcement details modal -->
+    <div id="announcementModal" style="display:none;" class="custom-modal-overlay" onclick="event.stopPropagation()">
+        <div class="modal-box glassmorphic-modal" style="max-width: 500px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h4 id="announcementModalTitle">MOH Circular</h4>
+                <button class="modal-close-btn" onclick="closeAnnouncementModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="announcementModalContent" class="announcement-modal-body">
+                    <!-- Dynamic details -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Script files -->
+    <script src="sample-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
