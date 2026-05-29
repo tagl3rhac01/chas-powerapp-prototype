@@ -118,14 +118,6 @@
                     <span class="pill-label nav-text">Dataverse Online</span>
                 </div>
 
-                <!-- Command Palette Search Shortcut -->
-                <div class="palette-tip-badge sidebar-widget" onclick="toggleCommandPalette()" title="Open Command Palette (Ctrl+K)">
-                    <svg class="search-mini-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                    <span class="shortcut-lbl">Ctrl + K</span>
-                    <span class="nav-text">Search Console</span>
-                </div>
 
                 <!-- Notification Bell -->
                 <div class="notification-container sidebar-widget" id="notificationContainer" onclick="toggleNotifications(event)">
@@ -681,7 +673,7 @@
                                                 <span class="badge badge-blue">CMS AUDIT ENGINE</span>
                                             </div>
                                             <div class="panel-body">
-                                                <p style="font-size:14px;">The system compiles all billing parameters into a standard Dataverse record and performs an **AI pre-audit analysis** to evaluate the risk of rejection by MOH prior to lodgement.</p>
+                                                <p style="font-size:14px;">The system compiles all billing parameters into a standard Dataverse record and performs an <strong>AI pre-audit analysis</strong> to evaluate the risk of rejection by MOH prior to lodgement.</p>
                                                 
                                                 <div class="split-column" style="margin-top: 15px;">
                                                     <div class="table-container" style="padding: 16px;">
@@ -699,7 +691,7 @@
                                                     <!-- AI Audit Box Output -->
                                                     <div class="ai-audit-box scanning" id="aiAuditStatusBox">
                                                         <div class="ai-icon" id="aiAuditIcon" style="display: inline-flex; align-items: center; justify-content: center; animation: spin 4s linear infinite;">
-                                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06-.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                                                         </div>
                                                         <div class="ai-content">
                                                             <h4 id="aiAuditTitle">AI Claim Audit Pending</h4>
@@ -737,7 +729,7 @@
                                                 <span class="badge badge-blue">POWER AUTOMATE CLOUD TRIGGER</span>
                                             </div>
                                             <div class="panel-body">
-                                                <p>Clicking submit initiates a **Power Automate Cloud Flow** that securely transmits the claim to the MOH gateway. The status will update from **Pending Submission** to **Submitted** and wait for approval.</p>
+                                                <p>Clicking submit initiates a <strong>Power Automate Cloud Flow</strong> that securely transmits the claim to the MOH gateway. The status will update from <strong>Pending Submission</strong> to <strong>Submitted</strong> and wait for approval.</p>
  
                                                 <!-- Interactive Submission Automation Card -->
                                                 <div class="table-container" style="padding: 24px; text-align: center; background: #faf5ff; border-color: #d8b4fe;">
