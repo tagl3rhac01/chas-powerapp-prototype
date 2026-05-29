@@ -80,7 +80,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("click", (e) => {
         const dropdown = document.getElementById("notificationDropdown");
         const container = document.getElementById("notificationContainer");
-        if (dropdown && dropdown.classList.contains("active") && !container.contains(e.target)) {
+        if (dropdown && container && dropdown.classList.contains("active") && !container.contains(e.target)) {
             dropdown.classList.remove("active");
         }
     });
@@ -2238,17 +2238,36 @@ function toggleOfflineMode(checked) {
     if (modalOfflineMode) modalOfflineMode.checked = checked;
 
     const pill = document.querySelector(".dataverse-sync-pill");
-    const statusDot = pill.querySelector(".status-dot");
-    const pillLabel = pill.querySelector(".pill-label");
+    if (pill) {
+        const statusDot = pill.querySelector(".status-dot");
+        const pillLabel = pill.querySelector(".pill-label");
+        
+        if (isOffline) {
+            pill.style.borderColor = "var(--accent-orange)";
+            pill.style.background = "#fff7ed";
+            if (statusDot) {
+                statusDot.className = "status-dot pulsing";
+                statusDot.style.background = "var(--accent-orange)";
+            }
+            if (pillLabel) {
+                pillLabel.textContent = "Offline Mode";
+                pillLabel.style.color = "var(--accent-orange)";
+            }
+        } else {
+            pill.style.borderColor = "var(--border-color)";
+            pill.style.background = "white";
+            if (statusDot) {
+                statusDot.className = "status-dot pulsing";
+                statusDot.style.background = "var(--accent-green)";
+            }
+            if (pillLabel) {
+                pillLabel.textContent = "Dataverse Online";
+                pillLabel.style.color = "var(--text-muted)";
+            }
+        }
+    }
     
     if (isOffline) {
-        pill.style.borderColor = "var(--accent-orange)";
-        pill.style.background = "#fff7ed";
-        statusDot.className = "status-dot pulsing";
-        statusDot.style.background = "var(--accent-orange)";
-        pillLabel.textContent = "Offline Mode";
-        pillLabel.style.color = "var(--accent-orange)";
-        
         logCloudFlow('Dataverse-Sync', 'SYSTEM', 'Failed', 0, 'Connection lost. Dataverse client went offline.');
         
         NOTIFICATIONS.unshift({
@@ -2261,13 +2280,6 @@ function toggleOfflineMode(checked) {
         });
         renderNotifications();
     } else {
-        pill.style.borderColor = "var(--border-color)";
-        pill.style.background = "white";
-        statusDot.className = "status-dot pulsing";
-        statusDot.style.background = "var(--accent-green)";
-        pillLabel.textContent = "Dataverse Online";
-        pillLabel.style.color = "var(--text-muted)";
-        
         logCloudFlow('Dataverse-Sync', 'SYSTEM', 'Succeeded', 250, 'Connection re-established. Syncing local queue...');
         
         syncOfflineQueue();
